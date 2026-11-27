@@ -19,6 +19,19 @@ const formatPrice = (price: number) =>
     maximumFractionDigits: 0,
   }).format(price);
 
+const formatCategoryLabel = (service: {
+  name: string;
+  category?: string | null;
+}) => {
+  if (service.category) {
+    const cat = service.category.toLowerCase();
+    if (cat === "combo") return "Combo";
+    if (cat.includes("gội")) return "Gội đầu";
+    return "Nail";
+  }
+  return service.name.toLowerCase().includes("gội") ? "Gội đầu" : "Nail";
+};
+
 export default function Home() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -34,6 +47,8 @@ export default function Home() {
     setSelectedService(serviceId);
     setIsBookingOpen(true);
   };
+
+  const isHorizontalScroll = services.length > 4;
 
   return (
     <main className="luna-page">
@@ -140,9 +155,20 @@ export default function Home() {
             <p className="luna-overline">CHOOSE YOUR RITUAL</p>
             <h2>Dịch vụ của Tuệ Tuệ</h2>
           </div>
-          <p style={{ fontSize: "15px" }}>Chọn một nghi thức cho hôm nay.</p>
+          <p style={{ fontSize: "15px" }}>
+            {isHorizontalScroll
+              ? `Chọn một nghi thức cho hôm nay (${services.length} dịch vụ · vuốt ngang để xem thêm).`
+              : "Chọn một nghi thức cho hôm nay."}
+          </p>
         </div>
-        <div className="luna-service-list">
+
+        <div
+          className={
+            isHorizontalScroll
+              ? "luna-service-list flex! flex-nowrap! overflow-x-auto! pb-4 snap-x snap-mandatory [scrollbar-width:thin] [scrollbar-color:#d6b8ad_transparent] [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d6b8ad] [&::-webkit-scrollbar-thumb:hover]:bg-[#ae8174]"
+              : "luna-service-list"
+          }
+        >
           {isServicesLoading ? (
             <p className="luna-loading">Đang tải dịch vụ...</p>
           ) : servicesError ? (
@@ -150,9 +176,13 @@ export default function Home() {
               Không thể tải dịch vụ. Vui lòng thử lại sau.
             </p>
           ) : (
-            services.slice(0, 4).map((service, index) => (
+            services.map((service, index) => (
               <button
-                className="luna-service"
+                className={
+                  isHorizontalScroll
+                    ? "luna-service shrink-0! w-[275px]! sm:w-[295px]! snap-start"
+                    : "luna-service"
+                }
                 onClick={() => openBooking(service.id)}
                 key={service.id}
               >
@@ -163,10 +193,8 @@ export default function Home() {
                   }}
                 />
                 <span className="luna-service-no">
-                  0{index + 1} ·{" "}
-                  {service.name.toLowerCase().includes("gội")
-                    ? "Gội đầu"
-                    : "Nail"}
+                  {String(index + 1).padStart(2, "0")} ·{" "}
+                  {formatCategoryLabel(service)}
                 </span>
                 <span className="luna-service-info">
                   <strong>{service.name}</strong>
